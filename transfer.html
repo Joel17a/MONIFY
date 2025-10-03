@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <title>MONIFY - Transferir</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="logo">M</div>
+      <div class="brand"><h2>Transferir</h2><p>Enviar a otra cuenta</p></div>
+    </header>
+
+    <section class="card">
+      <form id="transferForm" class="form">
+        <label class="hint">Cuenta destino (usuario)</label>
+        <input id="toUser" class="input" required />
+        <label class="hint">Monto a transferir</label>
+        <input id="toAmount" class="input" type="number" step="0.01" min="0" required />
+        <div id="trMsg" class="success" style="display:none"></div>
+        <div id="trErr" class="error" style="display:none"></div>
+
+        <div class="row" style="margin-top:6px">
+          <button class="btn btn-primary" type="submit" style="flex:1">Transferir</button>
+          <a href="home.html" class="btn btn-ghost" style="flex:1">Cancelar</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById("transferForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      const to = document.getElementById("toUser").value.trim();
+      const a = parseFloat(document.getElementById("toAmount").value);
+      const msg = document.getElementById("trMsg"), err=document.getElementById("trErr");
+      msg.style.display = err.style.display = "none";
+      try{
+        const me = MONIFY.getCurrentUser();
+        if(!me) throw new Error("Sesión no iniciada");
+        if(to.toLowerCase() === me.username.toLowerCase()) throw new Error("No puedes transferir a tu propia cuenta");
+        window.transfer(me.username, to, a);
+        msg.style.display="block"; msg.textContent = 'Transferencia exitosa.';
+        setTimeout(()=> window.location.href = "home.html", 1200);
+      }catch(ex){
+        err.style.display="block"; err.textContent = ex.message || "Error en transferencia";
+      }
+    });
+  </script>
+</body>
+</html>
